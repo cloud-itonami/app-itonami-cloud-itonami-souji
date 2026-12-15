@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-souji
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.cleaningrobotdesign.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-souji")
+  (:iri-base "https://itonami.cloud/ns/cleaning-robot-design#")
+
+  (class :cleaning-robot-design/RobotDesignProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:cleaning-robot-design/DomainGovernedArtifact])
+    (:primary-key :cleaning-robot-design/entityId)
+    (:required [:cleaning-robot-design/entityId :cleaning-robot-design/proposalId :cleaning-robot-design/title :cleaning-robot-design/status :cleaning-robot-design/estimatedCost :cleaning-robot-design/isApproved])
+    (:invariant "All design proposals must pass through the DesignGovernor gate before approval; no proposal may bypass governance. The governor operates in")
+    (:meaning "governor"))
+
+  (class :cleaning-robot-design/MechanicalComponent
+    (:extends [:kotoba/Resource])
+    (:implements [:cleaning-robot-design/DomainGovernedArtifact])
+    (:primary-key :cleaning-robot-design/entityId)
+    (:required [:cleaning-robot-design/entityId :cleaning-robot-design/componentId :cleaning-robot-design/category :cleaning-robot-design/name :cleaning-robot-design/unitCost :cleaning-robot-design/massGrams :cleaning-robot-design/powerWatts])
+    (:invariant "Safety invariants marked isPermanent=true (child/pet contact stop, sharp-object stop) are structural and must never be removed, disabled, or")
+    (:meaning "safety-enforcer"))
+
+  (class :cleaning-robot-design/SafetyInvariant
+    (:extends [:kotoba/Resource])
+    (:implements [:cleaning-robot-design/DomainGovernedArtifact])
+    (:primary-key :cleaning-robot-design/entityId)
+    (:required [:cleaning-robot-design/entityId :cleaning-robot-design/invariantId :cleaning-robot-design/ruleDescription :cleaning-robot-design/severity :cleaning-robot-design/isPermanent :cleaning-robot-design/enforcedSince])
+    (:invariant "This ontology contains zero actuator command paths. All operations are :propose or :observe. Physical robot control belongs to a separate ru")
+    (:meaning "domain-boundary"))
+
+  (class :cleaning-robot-design/SimulationRun
+    (:extends [:kotoba/Resource])
+    (:implements [:cleaning-robot-design/DomainGovernedArtifact])
+    (:primary-key :cleaning-robot-design/entityId)
+    (:required [:cleaning-robot-design/entityId :cleaning-robot-design/runId :cleaning-robot-design/floorAreaSquareMeters :cleaning-robot-design/obstacleCount :cleaning-robot-design/batteryCapacityMah :cleaning-robot-design/coveragePercent :cleaning-robot-design/avoidanceRate])
+    (:invariant "Every MechanicalComponent linked to a RobotDesignProposal must have a valid unitCost, massGrams, and powerWatts. Proposals with incomplete c")
+    (:meaning "advisor"))
+
+  (class :cleaning-robot-design/DesignGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:cleaning-robot-design/DomainGovernedArtifact])
+    (:primary-key :cleaning-robot-design/entityId)
+    (:required [:cleaning-robot-design/entityId :cleaning-robot-design/governorId :cleaning-robot-design/displayName :cleaning-robot-design/effectMode :cleaning-robot-design/lastGateDecision :cleaning-robot-design/lastGateAt])
+    (:invariant "A SimulationRun must achieve coveragePercent >= 85.0 and avoidanceRate >= 0.95 before the associated proposal can be approved by the governo")
+    (:meaning "simulator"))
+
+  (class :cleaning-robot-design/DesignAdvisor
+    (:extends [:kotoba/Resource])
+    (:implements [:cleaning-robot-design/DomainGovernedArtifact])
+    (:primary-key :cleaning-robot-design/entityId)
+    (:required [:cleaning-robot-design/entityId :cleaning-robot-design/advisorId :cleaning-robot-design/displayName :cleaning-robot-design/specialization :cleaning-robot-design/proposalsSubmitted :cleaning-robot-design/lastActiveAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The advisory actor that proposes mechanical component selections and integration strategies for cleaning robot designs."))
+
+  (relation :cleaning-robot-design/proposalContainsComponent
+    (:from :cleaning-robot-design/RobotDesignProposal)
+    (:to :cleaning-robot-design/MechanicalComponent)
+    (:foreign-key :cleaning-robot-design/entityId))
+
+  (relation :cleaning-robot-design/proposalValidatedByGovernor
+    (:from :cleaning-robot-design/RobotDesignProposal)
+    (:to :cleaning-robot-design/DesignGovernor)
+    (:foreign-key :cleaning-robot-design/entityId))
+
+  (relation :cleaning-robot-design/proposalSimulatedByRun
+    (:from :cleaning-robot-design/RobotDesignProposal)
+    (:to :cleaning-robot-design/SimulationRun)
+    (:foreign-key :cleaning-robot-design/entityId))
+
+  (relation :cleaning-robot-design/proposalProposedByAdvisor
+    (:from :cleaning-robot-design/RobotDesignProposal)
+    (:to :cleaning-robot-design/DesignAdvisor)
+    (:foreign-key :cleaning-robot-design/entityId))
+
+  (relation :cleaning-robot-design/proposalEnforcesSafetyInvariant
+    (:from :cleaning-robot-design/RobotDesignProposal)
+    (:to :cleaning-robot-design/SafetyInvariant)
+    (:foreign-key :cleaning-robot-design/entityId))
+
+  (action :cleaning-robot-design/submit-design-proposal
+    (:target :cleaning-robot-design/RobotDesignProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new design proposal from advisor-selected components and sets status to submitted for governor review."))
+
+  (action :cleaning-robot-design/validate-safety-gate
+    (:target :cleaning-robot-design/SafetyInvariant)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the permanent safety invariant check against a proposal to confirm no structural safety gate has been removed or bypassed."))
+
+  (action :cleaning-robot-design/run-cleaning-simulation
+    (:target :cleaning-robot-design/SimulationRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a virtual cleaning simulation for a given design proposal, evaluating coverage, avoidance, and battery endurance."))
+
+  (action :cleaning-robot-design/approve-design-proposal
+    (:target :cleaning-robot-design/RobotDesignProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records the governor's approval decision on a design proposal after safety and cost gating checks pass."))
+
+  (action :cleaning-robot-design/reject-design-proposal
+    (:target :cleaning-robot-design/RobotDesignProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records the governor's rejection decision with rationale when a proposal fails safety or cost gates."))
+
+)
