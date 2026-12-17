@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,327 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-cloud-itonami-souji under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objRobotDesignProposal = defineObject({
-  apiName: "RobotDesignProposal",
-  displayName: "Robot Design Proposal",
-  pluralDisplayName: "Robot Design Proposals",
-  description: "A proposed mechanical and electronic architecture for a cleaning robot, including component selections and integration rationale.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objSoujiSchemeEntry = defineObject({
+  apiName: "SoujiSchemeEntry",
+  displayName: "SOUJI Scheme Entry",
+  pluralDisplayName: "SOUJI Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (SOUJI).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    proposalId: str(),
-    title: str(),
-    status: str(),
-    estimatedCost: dbl(),
-    isApproved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objMechanicalComponent = defineObject({
-  apiName: "MechanicalComponent",
-  displayName: "Mechanical Component",
-  pluralDisplayName: "Mechanical Components",
-  description: "A selectable physical component (brush, vacuum, wheel, sensor, battery) used in robot design proposals.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objSoujiConceptNode = defineObject({
+  apiName: "SoujiConceptNode",
+  displayName: "SOUJI Concept Node",
+  pluralDisplayName: "SOUJI Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    componentId: str(),
-    category: str(),
-    name: str(),
-    unitCost: dbl(),
-    massGrams: dbl(),
-    powerWatts: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSafetyInvariant = defineObject({
-  apiName: "SafetyInvariant",
-  displayName: "Safety Invariant",
-  pluralDisplayName: "Safety Invariants",
-  description: "A permanent structural safety gate that must never be removed or bypassed, such as child/pet contact stop or sharp-object detection.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objSoujiCrosswalkEdge = defineObject({
+  apiName: "SoujiCrosswalkEdge",
+  displayName: "SOUJI Crosswalk Edge",
+  pluralDisplayName: "SOUJI Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting SOUJI concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    invariantId: str(),
-    ruleDescription: str(),
-    severity: str(),
-    isPermanent: bool(),
-    enforcedSince: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSimulationRun = defineObject({
-  apiName: "SimulationRun",
-  displayName: "Simulation Run",
-  pluralDisplayName: "Simulation Runs",
-  description: "A virtual cleaning simulation session evaluating floor coverage, obstacle avoidance, and battery endurance under defined conditions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objSoujiReceipt = defineObject({
+  apiName: "SoujiReceipt",
+  displayName: "SOUJI Yataverse Receipt",
+  pluralDisplayName: "SOUJI Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for SOUJI.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    runId: str(),
-    floorAreaSquareMeters: dbl(),
-    obstacleCount: int(),
-    batteryCapacityMah: int(),
-    coveragePercent: dbl(),
-    avoidanceRate: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objDesignGovernor = defineObject({
-  apiName: "DesignGovernor",
-  displayName: "Design Governor",
-  pluralDisplayName: "Design Governors",
-  description: "The governance actor responsible for safety and cost gating on design proposals. Operates in propose-only mode with no physical actuation authority.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    governorId: str(),
-    displayName: str(),
-    effectMode: str(),
-    lastGateDecision: str(),
-    lastGateAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDesignAdvisor = defineObject({
-  apiName: "DesignAdvisor",
-  displayName: "Design Advisor",
-  pluralDisplayName: "Design Advisors",
-  description: "The advisory actor that proposes mechanical component selections and integration strategies for cleaning robot designs.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    advisorId: str(),
-    displayName: str(),
-    specialization: str(),
-    proposalsSubmitted: int(),
-    lastActiveAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkProposalContainsComponent = defineLink({
-  apiName: "proposalContainsComponent",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objRobotDesignProposal,
+    object: objSoujiSchemeEntry,
     metadata: {
-      apiName: "selectedComponents",
-      displayName: "selectedComponents",
-      pluralDisplayName: "selectedComponents",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMechanicalComponent,
+    object: objSoujiConceptNode,
     metadata: {
-      apiName: "containingProposal",
-      displayName: "containingProposal",
-      pluralDisplayName: "containingProposal",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkProposalValidatedByGovernor = defineLink({
-  apiName: "proposalValidatedByGovernor",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objRobotDesignProposal,
+    object: objSoujiConceptNode,
     metadata: {
-      apiName: "governedProposals",
-      displayName: "governedProposals",
-      pluralDisplayName: "governedProposals",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDesignGovernor,
+    object: objSoujiCrosswalkEdge,
     metadata: {
-      apiName: "governingProposal",
-      displayName: "governingProposal",
-      pluralDisplayName: "governingProposal",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkProposalSimulatedByRun = defineLink({
-  apiName: "proposalSimulatedByRun",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objRobotDesignProposal,
+    object: objSoujiSchemeEntry,
     metadata: {
-      apiName: "simulationRuns",
-      displayName: "simulationRuns",
-      pluralDisplayName: "simulationRuns",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSimulationRun,
+    object: objSoujiReceipt,
     metadata: {
-      apiName: "simulatedProposal",
-      displayName: "simulatedProposal",
-      pluralDisplayName: "simulatedProposal",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkProposalProposedByAdvisor = defineLink({
-  apiName: "proposalProposedByAdvisor",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "soujiToRepositoryAnchor",
   one: {
-    object: objRobotDesignProposal,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "advisedProposals",
-      displayName: "advisedProposals",
-      pluralDisplayName: "advisedProposals",
+      apiName: "soujiGovernedRecords",
+      displayName: "soujiGovernedRecords",
+      pluralDisplayName: "soujiGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDesignAdvisor,
+    object: objSoujiSchemeEntry,
     metadata: {
-      apiName: "proposingAdvisor",
-      displayName: "proposingAdvisor",
-      pluralDisplayName: "proposingAdvisor",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkProposalEnforcesSafetyInvariant = defineLink({
-  apiName: "proposalEnforcesSafetyInvariant",
+export const linkToCanonicalParent = defineLink({
+  apiName: "soujiToCanonicalParent",
   one: {
-    object: objRobotDesignProposal,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "enforcedInvariants",
-      displayName: "enforcedInvariants",
-      pluralDisplayName: "enforcedInvariants",
+      apiName: "soujiSchemeItems",
+      displayName: "soujiSchemeItems",
+      pluralDisplayName: "soujiSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSafetyInvariant,
+    object: objSoujiSchemeEntry,
     metadata: {
-      apiName: "enforcingProposal",
-      displayName: "enforcingProposal",
-      pluralDisplayName: "enforcingProposal",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionSubmitDesignProposal = defineCreateObjectAction({
-  objectType: objRobotDesignProposal,
-  apiName: "submit-design-proposal",
-  displayName: "Submit Design Proposal",
-  description: "Creates a new design proposal from advisor-selected components and sets status to submitted for governor review.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objSoujiSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm SOUJI scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    proposalId: reqStr(),
-    title: reqStr(),
-    status: reqStr(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -360,17 +363,17 @@ export const actionSubmitDesignProposal = defineCreateObjectAction({
   },
 });
 
-export const actionValidateSafetyGate = defineCreateObjectAction({
-  objectType: objSafetyInvariant,
-  apiName: "validate-safety-gate",
-  displayName: "Validate Safety Gate",
-  description: "Runs the permanent safety invariant check against a proposal to confirm no structural safety gate has been removed or bypassed.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objSoujiConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a SOUJI concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    invariantId: reqStr(),
-    ruleDescription: reqStr(),
-    severity: reqStr(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -379,55 +382,17 @@ export const actionValidateSafetyGate = defineCreateObjectAction({
   },
 });
 
-export const actionRunCleaningSimulation = defineCreateObjectAction({
-  objectType: objSimulationRun,
-  apiName: "run-cleaning-simulation",
-  displayName: "Run Cleaning Simulation",
-  description: "Initiates a virtual cleaning simulation for a given design proposal, evaluating coverage, avoidance, and battery endurance.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objSoujiCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from SOUJI.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    runId: reqStr(),
-    floorAreaSquareMeters: reqDbl(),
-    obstacleCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionApproveDesignProposal = defineCreateObjectAction({
-  objectType: objRobotDesignProposal,
-  apiName: "approve-design-proposal",
-  displayName: "Approve Design Proposal",
-  description: "Records the governor's approval decision on a design proposal after safety and cost gating checks pass.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    proposalId: reqStr(),
-    title: reqStr(),
-    status: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRejectDesignProposal = defineCreateObjectAction({
-  objectType: objRobotDesignProposal,
-  apiName: "reject-design-proposal",
-  displayName: "Reject Design Proposal",
-  description: "Records the governor's rejection decision with rationale when a proposal fails safety or cost gates.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    proposalId: reqStr(),
-    title: reqStr(),
-    status: reqStr(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

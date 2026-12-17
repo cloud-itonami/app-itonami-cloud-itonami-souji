@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RobotDesignProposal } from './RobotDesignProposal.js';
+import type { SoujiSchemeEntry } from './SoujiSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,39 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace MechanicalComponent {
+export namespace SoujiReceipt {
   export type PropertyKeys =
-    | 'category'
-    | 'componentId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'massGrams'
-    | 'name'
-    | 'powerWatts'
-    | 'unitCost'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly containingProposal: $SingleLinkAccessor<RobotDesignProposal>;
+    readonly schemeEntry: $SingleLinkAccessor<SoujiSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Category'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly category: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ComponentId'
-     */
-    readonly componentId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,12 +58,6 @@ export namespace MechanicalComponent {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -81,27 +70,39 @@ export namespace MechanicalComponent {
     /**
      *   property status: active
      *
-     *   display name: 'MassGrams'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly massGrams: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Name'
+     *   display name: 'ReceiptId'
      */
-    readonly name: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'PowerWatts'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly powerWatts: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UnitCost'
+     *   display name: 'RootCid'
      */
-    readonly unitCost: $PropType['double'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,38 +115,44 @@ export namespace MechanicalComponent {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<MechanicalComponent, MechanicalComponent.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<SoujiReceipt, SoujiReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof MechanicalComponent.Props = keyof MechanicalComponent.Props,
-  > = $Osdk.Instance<MechanicalComponent, OPTIONS, K>;
+    K extends keyof SoujiReceipt.Props = keyof SoujiReceipt.Props,
+  > = $Osdk.Instance<SoujiReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof MechanicalComponent.Props = keyof MechanicalComponent.Props,
+    K extends keyof SoujiReceipt.Props = keyof SoujiReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface MechanicalComponent extends $ObjectTypeDefinition {
+export interface SoujiReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'MechanicalComponent';
-  primaryKeyApiName: 'entityId';
+  apiName: 'SoujiReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: MechanicalComponent.ObjectSet;
-    props: MechanicalComponent.Props;
-    linksType: MechanicalComponent.Links;
-    strictProps: MechanicalComponent.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'MechanicalComponent';
-    description: 'A selectable physical component (brush, vacuum, wheel, sensor, battery) used in robot design proposals.';
-    displayName: 'Mechanical Component';
+    objectSet: SoujiReceipt.ObjectSet;
+    props: SoujiReceipt.Props;
+    linksType: SoujiReceipt.Links;
+    strictProps: SoujiReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'SoujiReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for SOUJI.';
+    displayName: 'SOUJI Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,30 +160,24 @@ export interface MechanicalComponent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containingProposal: $ObjectMetadata.Link<RobotDesignProposal, false>;
+      schemeEntry: $ObjectMetadata.Link<SoujiSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'Category'
+       *   display name: 'CanonicalTargetId'
        */
-      category: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ComponentId'
-       */
-      componentId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,12 +193,6 @@ export interface MechanicalComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -210,27 +205,39 @@ export interface MechanicalComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MassGrams'
+       *   display name: 'OntologyVerificationState'
        */
-      massGrams: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Name'
+       *   display name: 'ReceiptId'
        */
-      name: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PowerWatts'
+       *   display name: 'RepositoryAnchorId'
        */
-      powerWatts: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UnitCost'
+       *   display name: 'RootCid'
        */
-      unitCost: $PropertyDef<'double', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,22 +250,28 @@ export interface MechanicalComponent extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.MechanicalComponent';
+    rid: 'ri.SoujiReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const MechanicalComponent = {
+export const SoujiReceipt = {
   type: 'object',
-  apiName: 'MechanicalComponent',
+  apiName: 'SoujiReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.MechanicalComponent',
+    rid: 'ri.SoujiReceipt',
   },
-} satisfies MechanicalComponent & { internalDoNotUseMetadata: { rid: string } } as MechanicalComponent;
+} satisfies SoujiReceipt & { internalDoNotUseMetadata: { rid: string } } as SoujiReceipt;

@@ -2,115 +2,95 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.cleaningrobotdesign.ontology
+(ontology cloud.itonami.souji.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-17")
   (:authority "cloud-itonami/app-itonami-cloud-itonami-souji")
-  (:iri-base "https://itonami.cloud/ns/cleaning-robot-design#")
+  (:iri-base "https://itonami.cloud/ns/souji#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :cleaning-robot-design/RobotDesignProposal
+  (class :souji/SoujiSchemeEntry
     (:extends [:kotoba/Resource])
-    (:implements [:cleaning-robot-design/DomainGovernedArtifact])
-    (:primary-key :cleaning-robot-design/entityId)
-    (:required [:cleaning-robot-design/entityId :cleaning-robot-design/proposalId :cleaning-robot-design/title :cleaning-robot-design/status :cleaning-robot-design/estimatedCost :cleaning-robot-design/isApproved])
-    (:invariant "All design proposals must pass through the DesignGovernor gate before approval; no proposal may bypass governance. The governor operates in")
-    (:meaning "governor"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :souji/schemeEntryId)
+    (:required [:souji/schemeEntryId :souji/schemeCode :souji/canonicalParentScheme :souji/codebookDigest :souji/revisionLabel])
+    (:invariant "Confirmed deterministically from official codebook + itonami/ontology/oac-keisan-shushu.kotoba.")
+    (:meaning "Canonical scheme entry implementing oac.ContentAddressedArtifact (SOUJI)"))
 
-  (class :cleaning-robot-design/MechanicalComponent
+  (class :souji/SoujiConceptNode
     (:extends [:kotoba/Resource])
-    (:implements [:cleaning-robot-design/DomainGovernedArtifact])
-    (:primary-key :cleaning-robot-design/entityId)
-    (:required [:cleaning-robot-design/entityId :cleaning-robot-design/componentId :cleaning-robot-design/category :cleaning-robot-design/name :cleaning-robot-design/unitCost :cleaning-robot-design/massGrams :cleaning-robot-design/powerWatts])
-    (:invariant "Safety invariants marked isPermanent=true (child/pet contact stop, sharp-object stop) are structural and must never be removed, disabled, or")
-    (:meaning "safety-enforcer"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :souji/conceptNodeId)
+    (:required [:souji/conceptNodeId :souji/classificationCode :souji/canonicalLabel :souji/hierarchyDepth :souji/parentConceptCode :souji/schemeEntryId])
+    (:invariant "Every concept node binds to a schemeEntryId and official classificationCode.")
+    (:meaning "Individual node in SOUJI hierarchy"))
 
-  (class :cleaning-robot-design/SafetyInvariant
+  (class :souji/SoujiCrosswalkEdge
     (:extends [:kotoba/Resource])
-    (:implements [:cleaning-robot-design/DomainGovernedArtifact])
-    (:primary-key :cleaning-robot-design/entityId)
-    (:required [:cleaning-robot-design/entityId :cleaning-robot-design/invariantId :cleaning-robot-design/ruleDescription :cleaning-robot-design/severity :cleaning-robot-design/isPermanent :cleaning-robot-design/enforcedSince])
-    (:invariant "This ontology contains zero actuator command paths. All operations are :propose or :observe. Physical robot control belongs to a separate ru")
-    (:meaning "domain-boundary"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :souji/crosswalkEdgeId)
+    (:required [:souji/crosswalkEdgeId :souji/targetSchemeCode :souji/targetConceptCode :souji/mappingRelation :souji/conceptNodeId])
+    (:invariant "Crosswalk edges carry non-empty targetSchemeCode and explicit mappingRelation.")
+    (:meaning "Cross-scheme semantic mapping edge for SOUJI"))
 
-  (class :cleaning-robot-design/SimulationRun
+  (class :souji/SoujiReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:cleaning-robot-design/DomainGovernedArtifact])
-    (:primary-key :cleaning-robot-design/entityId)
-    (:required [:cleaning-robot-design/entityId :cleaning-robot-design/runId :cleaning-robot-design/floorAreaSquareMeters :cleaning-robot-design/obstacleCount :cleaning-robot-design/batteryCapacityMah :cleaning-robot-design/coveragePercent :cleaning-robot-design/avoidanceRate])
-    (:invariant "Every MechanicalComponent linked to a RobotDesignProposal must have a valid unitCost, massGrams, and powerWatts. Proposals with incomplete c")
-    (:meaning "advisor"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :souji/receiptId)
+    (:required [:souji/receiptId :souji/rootCid :souji/storageBackend :souji/verifiedAt :souji/schemeEntryId])
+    (:invariant "r2Used=false; every receipt records a valid CIDv1 rootCid.")
+    (:meaning "Content-addressed Backblaze B2 persistence receipt for SOUJI"))
 
-  (class :cleaning-robot-design/DesignGovernor
-    (:extends [:kotoba/Resource])
-    (:implements [:cleaning-robot-design/DomainGovernedArtifact])
-    (:primary-key :cleaning-robot-design/entityId)
-    (:required [:cleaning-robot-design/entityId :cleaning-robot-design/governorId :cleaning-robot-design/displayName :cleaning-robot-design/effectMode :cleaning-robot-design/lastGateDecision :cleaning-robot-design/lastGateAt])
-    (:invariant "A SimulationRun must achieve coveragePercent >= 85.0 and avoidanceRate >= 0.95 before the associated proposal can be approved by the governo")
-    (:meaning "simulator"))
+  (relation :souji/schemeToConceptNodes
+    (:from :souji/SoujiSchemeEntry)
+    (:to :souji/SoujiConceptNode)
+    (:foreign-key :souji/schemeEntryId))
 
-  (class :cleaning-robot-design/DesignAdvisor
-    (:extends [:kotoba/Resource])
-    (:implements [:cleaning-robot-design/DomainGovernedArtifact])
-    (:primary-key :cleaning-robot-design/entityId)
-    (:required [:cleaning-robot-design/entityId :cleaning-robot-design/advisorId :cleaning-robot-design/displayName :cleaning-robot-design/specialization :cleaning-robot-design/proposalsSubmitted :cleaning-robot-design/lastActiveAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "The advisory actor that proposes mechanical component selections and integration strategies for cleaning robot designs."))
+  (relation :souji/conceptToCrosswalkEdges
+    (:from :souji/SoujiConceptNode)
+    (:to :souji/SoujiCrosswalkEdge)
+    (:foreign-key :souji/conceptNodeId))
 
-  (relation :cleaning-robot-design/proposalContainsComponent
-    (:from :cleaning-robot-design/RobotDesignProposal)
-    (:to :cleaning-robot-design/MechanicalComponent)
-    (:foreign-key :cleaning-robot-design/entityId))
+  (relation :souji/schemeToReceipts
+    (:from :souji/SoujiSchemeEntry)
+    (:to :souji/SoujiReceipt)
+    (:foreign-key :souji/schemeEntryId))
 
-  (relation :cleaning-robot-design/proposalValidatedByGovernor
-    (:from :cleaning-robot-design/RobotDesignProposal)
-    (:to :cleaning-robot-design/DesignGovernor)
-    (:foreign-key :cleaning-robot-design/entityId))
+  (cross-relation :souji/soujiToRepositoryAnchor
+    (:from :souji/SoujiSchemeEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :souji/repositoryAnchorId))
 
-  (relation :cleaning-robot-design/proposalSimulatedByRun
-    (:from :cleaning-robot-design/RobotDesignProposal)
-    (:to :cleaning-robot-design/SimulationRun)
-    (:foreign-key :cleaning-robot-design/entityId))
+  (cross-relation :souji/soujiToCanonicalParent
+    (:from :souji/SoujiSchemeEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/BunruiTaikeiScheme)
+    (:foreign-key :souji/canonicalTargetId))
 
-  (relation :cleaning-robot-design/proposalProposedByAdvisor
-    (:from :cleaning-robot-design/RobotDesignProposal)
-    (:to :cleaning-robot-design/DesignAdvisor)
-    (:foreign-key :cleaning-robot-design/entityId))
-
-  (relation :cleaning-robot-design/proposalEnforcesSafetyInvariant
-    (:from :cleaning-robot-design/RobotDesignProposal)
-    (:to :cleaning-robot-design/SafetyInvariant)
-    (:foreign-key :cleaning-robot-design/entityId))
-
-  (action :cleaning-robot-design/submit-design-proposal
-    (:target :cleaning-robot-design/RobotDesignProposal)
+  (action :souji/confirm-taxonomy-scheme
+    (:target :souji/SoujiSchemeEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new design proposal from advisor-selected components and sets status to submitted for governor review."))
+    (:meaning "Confirm SOUJI scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run."))
 
-  (action :cleaning-robot-design/validate-safety-gate
-    (:target :cleaning-robot-design/SafetyInvariant)
+  (action :souji/register-concept-node
+    (:target :souji/SoujiConceptNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs the permanent safety invariant check against a proposal to confirm no structural safety gate has been removed or bypassed."))
+    (:meaning "Deterministically register a SOUJI concept node from the official codebook."))
 
-  (action :cleaning-robot-design/run-cleaning-simulation
-    (:target :cleaning-robot-design/SimulationRun)
+  (action :souji/record-crosswalk-edge
+    (:target :souji/SoujiCrosswalkEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a virtual cleaning simulation for a given design proposal, evaluating coverage, avoidance, and battery endurance."))
-
-  (action :cleaning-robot-design/approve-design-proposal
-    (:target :cleaning-robot-design/RobotDesignProposal)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Records the governor's approval decision on a design proposal after safety and cost gating checks pass."))
-
-  (action :cleaning-robot-design/reject-design-proposal
-    (:target :cleaning-robot-design/RobotDesignProposal)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Records the governor's rejection decision with rationale when a proposal fails safety or cost gates."))
+    (:meaning "Record a verified crosswalk edge from SOUJI."))
 
 )
