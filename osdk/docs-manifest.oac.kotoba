@@ -1,0 +1,48 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-cloud-itonami-souji
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.souji.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-souji")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 6)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 2583)
+    (:md/sha256 "361e5cf3ccaf74fea1b611fc8ac86b3b209489316c0f6d72a8d99bf125a8b7a2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/adr/0001-what-the-green-does-not-say.md")
+    (:md/role :adr)
+    (:md/bytes 5209)
+    (:md/sha256 "ccb56af044b78e249777949ffc85341eb0759ed9d851bbe658337221535537ac"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 6659)
+    (:md/sha256 "3f47c1a49cbc03650c8362feb26830de47738c4c7cc590b9bbbf4ffdce0dfe61"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "hermes/README.md")
+    (:md/role :readme)
+    (:md/bytes 1876)
+    (:md/sha256 "1822d5dbf3ba75317f9637604281f1148d1010729cf0ea6f39e39ceb594510d8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "hermes/profiles/itonami-souji/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 1809)
+    (:md/sha256 "35f1c981bfe00e440f5fc0bbaf4e8523f8e6de70b833ed9416b53960bc59a118"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "hermes/profiles/physai-souji/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 6505)
+    (:md/sha256 "a69800dd5ae1ac98b591930c0b5b50185bcff8234bf1efe810b3e40d4c6a4f3d"))
+
+)
