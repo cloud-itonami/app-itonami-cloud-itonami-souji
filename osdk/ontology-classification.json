@@ -2,19 +2,25 @@
   "schema": "itonami-repo-ontology-classification.v1",
   "repo": "cloud-itonami/app-itonami-cloud-itonami-souji",
   "category": "other",
-  "status": "hypothesis",
-  "operation": "keep",
-  "reason": "fleet-labelled-taxonomy-without-codebook-code",
+  "status": "confirmed",
+  "operation": "confirm",
+  "reason": "canonical-class-link",
   "deterministic": false,
   "codebookSha256": null,
   "codebookNodes": [],
   "itonamiClassRefs": [],
-  "canonicalClassRef": null,
+  "canonicalClassRef": "network-awai/network-awai-apex:ontology/domains/robotics-factory-warehouse.kotoba#Robot",
   "governanceCore": {
     "repo": "com-junkawasaki/west-manifest",
     "commit": "a209aca57a39cbeaf34c75a5363b994eaca6c842",
     "interface": "gov/DomainGovernedArtifact"
   },
-  "recordSha256": "d32fc62854ceef622b7febf60d7d88a17741420ad70b1f11eece6928663a7248",
+  "promotion": {
+    "repo": "network-awai/network-awai-apex",
+    "module": "ontology/domains/robotics-factory-warehouse.kotoba",
+    "row": "rfw-shoukaku:souji",
+    "scope": "codex:robotics-factory-warehouse-oac"
+  },
+  "recordSha256": "d244f759068087333eafe38c4afa088a572e5b2d1306d733e9bc9de6d2c2d541",
   "authority": "assessment-only"
 }
